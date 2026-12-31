@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>魔獸世界永恆版 - 團本行事曆與報名</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -15,24 +16,22 @@
     button:hover { background: #fbbf24; }
     .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; background: #334155; color: #fff; }
 
-    /* 行事曆樣式 */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .cal-day-name { text-align: center; font-size: 13px; color: #9ca3af; padding-bottom: 5px; }
     .cal-cell { background: #14171d; min-height: 75px; padding: 6px; border-radius: 6px; border: 1px solid #2d3442; font-size: 13px; }
     .cal-cell.empty { background: transparent; border: none; }
-    .raid-badge { background: #b45309; color: #fff; padding: 4px 6px; border-radius: 4px; margin-top: 4px; font-size: 12px; cursor: pointer; display: block; }
+    .raid-badge { background: #b45309; color: #fff; padding: 4px 6px; border-radius: 4px; margin-top: 4px; font-size: 12px; cursor: pointer; display: block; word-break: break-word; }
     .raid-badge:hover { background: #d97706; }
     .raid-badge.active { outline: 2px solid #fbbf24; background: #d97706; }
 
-    /* 名單分組 */
     .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
     .role-box { background: #14171d; padding: 12px; border-radius: 8px; border: 1px solid #2d3442; }
     .role-box h4 { margin: 0 0 8px 0; border-bottom: 1px solid #2d3442; padding-bottom: 5px; }
-    .player-item { font-size: 14px; padding: 4px 0; display: flex; justify-content: space-between; }
-    .signup-time { font-size: 11px; color: #6b7280; }
+    .player-item { font-size: 14px; padding: 4px 0; display: flex; justify-content: space-between; gap: 6px; }
+    .signup-time { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+    .status-bar { font-size: 13px; color: #fbbf24; margin-bottom: 12px; min-height: 18px; }
 
-    /* 永恆版 9 職業顏色 */
     .c-戰士 { color: #C79C6E; }
     .c-聖騎士 { color: #F58CBA; }
     .c-獵人 { color: #ABD473; }
@@ -46,19 +45,18 @@
 </head>
 <body>
   <h1>⚔️ 魔獸世界永恆版 — 團本行事曆與報名</h1>
+  <div class="status-bar" id="statusBar">連線初始化中...</div>
 
-  <!-- 1. 月曆區塊 -->
   <div class="card">
     <div class="cal-header">
       <button class="btn-sm" onclick="changeMonth(-1)">◀ 上個月</button>
-      <h2 id="calTitle">2027年 1月</h2>
+      <h2 id="calTitle"></h2>
       <button class="btn-sm" onclick="changeMonth(1)">下個月 ▶</button>
     </div>
     <div class="calendar" id="calendarGrid"></div>
     <div style="margin-top: 12px; font-size: 12px; color: #9ca3af;">💡 點擊行事曆上的黃色出團標籤，即可報名或查看該日團隊名單。</div>
   </div>
 
-  <!-- 2. 報名與名單區塊（選中日期後顯示） -->
   <div class="card" id="raidPanel" style="display:none;">
     <h2 id="selectedRaidTitle">出團資訊</h2>
     <div class="row">
@@ -96,9 +94,8 @@
     </div>
   </div>
 
-  <!-- 3. 團長新增出團日期區塊 -->
   <div class="card">
-    <details>
+    <details open>
       <summary style="cursor:pointer; font-weight:bold; color:#fbbf24;">🔧 團長專用：新增出團日期到行事曆</summary>
       <div class="row" style="margin-top:10px;">
         <input id="newRaidDate" type="date" style="flex:1;">
@@ -110,18 +107,36 @@
   </div>
 
   <script>
-    // ★ 請換成你自己的 Supabase 資料 ★
-    const SUPABASE_URL = 'https://fuyxiynhaijdvkawsdsc.supabase.co/rest/v1/';
-    const SUPABASE_KEY = 'sb_publishable_VSNjSMcxo9Xaj07jKK1WCw_pGDDUW7K';
+    const SUPABASE_URL = 'https://fuyxiynhaijdvkawsdsc.supabase.co';
+    const SUPABASE_KEY = '貼上你的_PUBLISHABLE_或_ANON_KEY';
+
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentYear = 2027, currentMonth = 0; // 0 代表 1月
+    const now = new Date();
+    let currentYear = now.getFullYear();
+    let currentMonth = now.getMonth();
     let allRaids = [];
     let selectedRaid = null;
 
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('statusBar');
+      el.style.color = isError ? '#f87171' : '#34d399';
+      el.textContent = msg;
+    }
+
     async function init() {
-      const { data } = await db.from('raids').select('*').order('raid_date', { ascending: true });
-      allRaids = data || [];
+      const { data, error } = await db
+        .from('raids')
+        .select('*')
+        .order('raid_date', { ascending: true });
+
+      if (error) {
+        setStatus(`讀取 raids 失敗：${error.message}`, true);
+        allRaids = [];
+      } else {
+        allRaids = data || [];
+        setStatus(`已連線 Supabase（共 ${allRaids.length} 場出團）`);
+      }
       renderCalendar();
     }
 
@@ -167,7 +182,17 @@
 
     async function loadRoster() {
       const key = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
-      const { data } = await db.from('signups').select('*').eq('raid_date', key).order('created_at', { ascending: true });
+      const { data, error } = await db
+        .from('signups')
+        .select('*')
+        .eq('raid_date', key)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        setStatus(`讀取名單失敗：${error.message}`, true);
+        return;
+      }
+
       const roles = ['坦克', '治療', '近戰輸出', '遠程輸出'];
       const groups = { '坦克': [], '治療': [], '近戰輸出': [], '遠程輸出': [] };
 
@@ -182,7 +207,7 @@
         container.innerHTML = groups[r].map(p => {
           const t = new Date(p.created_at).toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
           return `<div class="player-item"><span class="c-${p.wow_class}"><strong>${p.player_name}</strong> (${p.wow_class})</span><span class="signup-time">${t}</span></div>`;
-        }).join('') || '<div style="color:#555;font-size:13px;">尚無人報名</div>';
+        }).join('') || '<div style="color:#6b7280;font-size:13px;">尚無人報名</div>';
       });
     }
 
@@ -194,9 +219,14 @@
       const role = document.getElementById('role').value;
       const raid_date = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
 
-      await db.from('signups').insert([{ player_name, wow_class, role, raid_date }]);
+      const { error } = await db.from('signups').insert([{ player_name, wow_class, role, raid_date }]);
+      if (error) {
+        setStatus(`報名失敗：${error.message}`, true);
+        return alert(`報名失敗：${error.message}`);
+      }
       document.getElementById('playerName').value = '';
-      loadRoster();
+      setStatus('報名成功！');
+      await loadRoster();
     }
 
     async function addRaid() {
@@ -205,8 +235,17 @@
       const raid_name = document.getElementById('newRaidName').value.trim();
       if (!raid_date || !raid_name) return alert('請填寫日期與副本名稱！');
 
-      await db.from('raids').insert([{ raid_date, raid_time, raid_name }]);
+      const { error } = await db.from('raids').insert([{ raid_date, raid_time, raid_name }]);
+      if (error) {
+        setStatus(`新增失敗：${error.message}`, true);
+        return alert(`新增失敗：${error.message}`);
+      }
+
       document.getElementById('newRaidName').value = '';
+      const [y, m] = raid_date.split('-').map(Number);
+      currentYear = y;
+      currentMonth = m - 1;
+      setStatus(`已新增 ${raid_date} ${raid_time} ${raid_name}`);
       await init();
     }
 
