@@ -14,7 +14,10 @@
     input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #3a4252; background: #14171d; color: #fff; box-sizing: border-box; }
     button { background: #f59e0b; color: #000; font-weight: bold; border: none; cursor: pointer; }
     button:hover { background: #fbbf24; }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; background: #334155; color: #fff; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; background: #334155; color: #fff; margin: 0; }
+    .btn-xs { width: auto; padding: 2px 6px; font-size: 11px; margin: 0 0 0 4px; border-radius: 4px; }
+    .btn-edit { background: #2563eb; color: #fff; }
+    .btn-del { background: #dc2626; color: #fff; }
 
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -25,12 +28,15 @@
     .raid-badge:hover { background: #d97706; }
     .raid-badge.active { outline: 2px solid #fbbf24; background: #d97706; }
 
-    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
     .role-box { background: #14171d; padding: 12px; border-radius: 8px; border: 1px solid #2d3442; }
     .role-box h4 { margin: 0 0 8px 0; border-bottom: 1px solid #2d3442; padding-bottom: 5px; }
-    .player-item { font-size: 14px; padding: 4px 0; display: flex; justify-content: space-between; gap: 6px; }
-    .signup-time { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+    .player-item { font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #252b36; }
+    .player-item:last-child { border-bottom: none; }
+    .player-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .player-meta { font-size: 11px; color: #9ca3af; display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
     .status-bar { font-size: 13px; color: #fbbf24; margin-bottom: 12px; min-height: 18px; }
+    .admin-tag { background: #059669; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-left: 8px; }
 
     .c-戰士 { color: #C79C6E; }
     .c-聖騎士 { color: #F58CBA; }
@@ -41,6 +47,10 @@
     .c-法師 { color: #69CCF0; }
     .c-術士 { color: #9482C9; }
     .c-德魯伊 { color: #FF7D0A; }
+
+    /* 修改成員視窗 */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 99; padding: 15px; }
+    .modal-box { background: #1f242e; padding: 20px; border-radius: 10px; border: 1px solid #303746; width: 100%; max-width: 360px; }
   </style>
 </head>
 <body>
@@ -62,7 +72,8 @@
     <div class="row">
       <div class="col">
         <h3>📝 我要報名這場</h3>
-        <input id="playerName" placeholder="請輸入遊戲角色 ID">
+        <input id="playerName" placeholder="遊戲角色 ID（必填）">
+        <input id="submittedBy" placeholder="填表人名字（選填，幫別人報名才需填）">
         <select id="wowClass">
           <option value="戰士">戰士</option>
           <option value="聖騎士">聖騎士（聯盟）</option>
@@ -94,21 +105,57 @@
     </div>
   </div>
 
+  <!-- 團長專用區塊（需密碼解鎖） -->
   <div class="card">
-    <details open>
-      <summary style="cursor:pointer; font-weight:bold; color:#fbbf24;">🔧 團長專用：新增出團日期到行事曆</summary>
-      <div class="row" style="margin-top:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:bold; color:#fbbf24;">🔧 團長專用管理區 <span id="adminBadge" class="admin-tag" style="display:none;">已解鎖</span></span>
+      <button class="btn-sm" id="adminToggleBtn" onclick="toggleAdmin()">輸入密碼解鎖</button>
+    </div>
+    <div id="adminControls" style="display:none; margin-top:12px;">
+      <div style="font-size:12px; color:#9ca3af; margin-bottom:8px;">✅ 已進入團長模式：可在上方名單直接點選「修改」或「刪除」報名成員。</div>
+      <div class="row">
         <input id="newRaidDate" type="date" style="flex:1;">
         <input id="newRaidTime" type="time" value="20:00" style="flex:1;">
         <input id="newRaidName" placeholder="副本名稱（例如：MC 熔火之心）" style="flex:2;">
       </div>
-      <button onclick="addRaid()">新增到行事曆</button>
-    </details>
+      <button onclick="addRaid()">新增出團日期到行事曆</button>
+    </div>
+  </div>
+
+  <!-- 修改成員彈出視窗 -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal-box">
+      <h3 id="editModalTitle">修改成員資料</h3>
+      <label style="font-size:12px; color:#9ca3af;">職業</label>
+      <select id="editClass">
+        <option value="戰士">戰士</option>
+        <option value="聖騎士">聖騎士（聯盟）</option>
+        <option value="獵人">獵人</option>
+        <option value="盜賊">盜賊</option>
+        <option value="牧師">牧師</option>
+        <option value="薩滿">薩滿（部落）</option>
+        <option value="法師">法師</option>
+        <option value="術士">術士</option>
+        <option value="德魯伊">德魯伊</option>
+      </select>
+      <label style="font-size:12px; color:#9ca3af;">定位</label>
+      <select id="editRole">
+        <option value="坦克">🛡️ 坦克</option>
+        <option value="治療">💚 治療</option>
+        <option value="近戰輸出">⚔️ 近戰輸出</option>
+        <option value="遠程輸出">🏹 遠程輸出</option>
+      </select>
+      <div class="row" style="margin-top:10px; gap:8px;">
+        <button onclick="saveEdit()" style="flex:1;">儲存修改</button>
+        <button onclick="closeEditModal()" style="flex:1; background:#334155; color:#fff;">取消</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const SUPABASE_URL = 'https://xwudkqszynmvvesqwafj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_km6V-35fKvNKJQ6WreOhUA_7X1Zjf64';
+    const ADMIN_PASSWORD = '1234'; // ★ 這裡可以改成你想要的團長密碼 ★
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -116,12 +163,37 @@
     let currentYear = now.getFullYear();
     let currentMonth = now.getMonth();
     let allRaids = [];
+    let currentRoster = [];
     let selectedRaid = null;
+    let isAdmin = false;
+    let editingId = null;
 
     function setStatus(msg, isError = false) {
       const el = document.getElementById('statusBar');
       el.style.color = isError ? '#f87171' : '#34d399';
       el.textContent = msg;
+    }
+
+    function toggleAdmin() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('adminBadge').style.display = 'none';
+        document.getElementById('adminToggleBtn').textContent = '輸入密碼解鎖';
+        renderRoster();
+        return;
+      }
+      const pwd = prompt('請輸入團長密碼：');
+      if (pwd === null) return;
+      if (pwd === ADMIN_PASSWORD) {
+        isAdmin = true;
+        document.getElementById('adminControls').style.display = 'block';
+        document.getElementById('adminBadge').style.display = 'inline';
+        document.getElementById('adminToggleBtn').textContent = '鎖定團長模式';
+        renderRoster();
+      } else {
+        alert('密碼錯誤！');
+      }
     }
 
     async function init() {
@@ -192,21 +264,44 @@
         setStatus(`讀取名單失敗：${error.message}`, true);
         return;
       }
+      currentRoster = data || [];
+      renderRoster();
+    }
 
+    function renderRoster() {
       const roles = ['坦克', '治療', '近戰輸出', '遠程輸出'];
       const groups = { '坦克': [], '治療': [], '近戰輸出': [], '遠程輸出': [] };
 
-      (data || []).forEach(p => {
+      currentRoster.forEach(p => {
         if (groups[p.role]) groups[p.role].push(p);
       });
 
-      document.getElementById('totalCount').textContent = (data || []).length;
+      document.getElementById('totalCount').textContent = currentRoster.length;
       roles.forEach(r => {
         document.getElementById(`cnt-${r}`).textContent = groups[r].length;
         const container = document.getElementById(`list-${r}`);
         container.innerHTML = groups[r].map(p => {
           const t = new Date(p.created_at).toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
-          return `<div class="player-item"><span class="c-${p.wow_class}"><strong>${p.player_name}</strong> (${p.wow_class})</span><span class="signup-time">${t}</span></div>`;
+          const proxyTag = (p.submitted_by && p.submitted_by.trim() !== '' && p.submitted_by !== p.player_name)
+            ? `<span>代: ${p.submitted_by}</span>`
+            : `<span></span>`;
+          const adminBtns = isAdmin
+            ? `<span>
+                 <button class="btn-xs btn-edit" onclick="openEditModal(${p.id})">修改</button>
+                 <button class="btn-xs btn-del" onclick="deleteSignup(${p.id}, '${p.player_name}')">刪除</button>
+               </span>`
+            : `<span>${t}</span>`;
+
+          return `
+            <div class="player-item">
+              <div class="player-top">
+                <span class="c-${p.wow_class}"><strong>${p.player_name}</strong> (${p.wow_class})</span>
+              </div>
+              <div class="player-meta">
+                ${proxyTag}
+                ${adminBtns}
+              </div>
+            </div>`;
         }).join('') || '<div style="color:#6b7280;font-size:13px;">尚無人報名</div>';
       });
     }
@@ -214,18 +309,60 @@
     async function submitSignup() {
       if (!selectedRaid) return;
       const player_name = document.getElementById('playerName').value.trim();
-      if (!player_name) return alert('請輸入角色 ID！');
+      const submitted_by = document.getElementById('submittedBy').value.trim() || null;
+      if (!player_name) return alert('請輸入遊戲角色 ID！');
       const wow_class = document.getElementById('wowClass').value;
       const role = document.getElementById('role').value;
       const raid_date = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
 
-      const { error } = await db.from('signups').insert([{ player_name, wow_class, role, raid_date }]);
+      const { error } = await db.from('signups').insert([{ player_name, submitted_by, wow_class, role, raid_date }]);
       if (error) {
         setStatus(`報名失敗：${error.message}`, true);
         return alert(`報名失敗：${error.message}`);
       }
       document.getElementById('playerName').value = '';
+      document.getElementById('submittedBy').value = '';
       setStatus('報名成功！');
+      await loadRoster();
+    }
+
+    function openEditModal(id) {
+      const p = currentRoster.find(x => x.id === id);
+      if (!p) return;
+      editingId = id;
+      document.getElementById('editModalTitle').textContent = `修改：${p.player_name}`;
+      document.getElementById('editClass').value = p.wow_class;
+      document.getElementById('editRole').value = p.role;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      editingId = null;
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    async function saveEdit() {
+      if (!editingId) return;
+      const wow_class = document.getElementById('editClass').value;
+      const role = document.getElementById('editRole').value;
+      const { error } = await db.from('signups').update({ wow_class, role }).eq('id', editingId);
+      if (error) {
+        setStatus(`修改失敗：${error.message}`, true);
+        return alert(`修改失敗：${error.message}`);
+      }
+      closeEditModal();
+      setStatus('已更新成員資料！');
+      await loadRoster();
+    }
+
+    async function deleteSignup(id, name) {
+      if (!confirm(`確定要刪除「${name}」的報名嗎？`)) return;
+      const { error } = await db.from('signups').delete().eq('id', id);
+      if (error) {
+        setStatus(`刪除失敗：${error.message}`, true);
+        return alert(`刪除失敗：${error.message}`);
+      }
+      setStatus(`已刪除「${name}」的報名`);
       await loadRoster();
     }
 
