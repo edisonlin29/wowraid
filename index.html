@@ -186,4 +186,291 @@
 
   <script>
     const SUPABASE_URL = 'https://xwudkqszynmvvesqwafj.supabase.co';
-    const SUPABASE_KEY
+    const SUPABASE_KEY = 'sb_publishable_km6V-35fKvNKJQ6WreOhUA_7X1Zjf64';
+    const ADMIN_PASSWORD = '78416';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const now = new Date();
+    let currentYear = now.getFullYear();
+    let currentMonth = now.getMonth();
+    let allRaids = [];
+    let currentRoster = [];
+    let selectedRaid = null;
+    let isAdmin = false;
+    let editingId = null;
+    let pendingSignup = null;
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('statusBar');
+      el.style.color = isError ? '#f87171' : '#34d399';
+      el.textContent = msg;
+    }
+
+    function toggleAdmin() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('adminBadge').style.display = 'none';
+        document.getElementById('adminToggleBtn').textContent = '輸入密碼解鎖';
+        renderRoster();
+        return;
+      }
+      const pwd = prompt('請輸入團長密碼：');
+      if (pwd === null) return;
+      if (pwd === ADMIN_PASSWORD) {
+        isAdmin = true;
+        document.getElementById('adminControls').style.display = 'block';
+        document.getElementById('adminBadge').style.display = 'inline';
+        document.getElementById('adminToggleBtn').textContent = '鎖定團長模式';
+        renderRoster();
+      } else {
+        alert('密碼錯誤！');
+      }
+    }
+
+    async function init() {
+      const { data, error } = await db
+        .from('raids')
+        .select('*')
+        .order('raid_date', { ascending: true });
+
+      if (error) {
+        setStatus(`讀取 raids 失敗：${error.message}`, true);
+        allRaids = [];
+      } else {
+        allRaids = data || [];
+        setStatus(`已連線 Supabase（共 ${allRaids.length} 場出團）`);
+      }
+      renderCalendar();
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calTitle').textContent = `${currentYear}年 ${currentMonth + 1}月`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      ['日','一','二','三','四','五','六'].forEach(d => {
+        grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="cal-cell empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const dayRaids = allRaids.filter(r => r.raid_date === dateStr);
+        let badges = '';
+        dayRaids.forEach(r => {
+          const activeClass = (selectedRaid && selectedRaid.id === r.id) ? 'active' : '';
+          badges += `<div class="raid-badge ${activeClass}" onclick="selectRaid(${r.id})">${r.raid_time} ${r.raid_name}</div>`;
+        });
+        grid.innerHTML += `<div class="cal-cell"><strong>${day}</strong>${badges}</div>`;
+      }
+    }
+
+    async function selectRaid(id) {
+      selectedRaid = allRaids.find(r => r.id === id);
+      if (!selectedRaid) return;
+      renderCalendar();
+      document.getElementById('raidPanel').style.display = 'block';
+      const titleText = `📅 ${selectedRaid.raid_date} ${selectedRaid.raid_time} — ${selectedRaid.raid_name}`;
+      document.getElementById('selectedRaidTitle').textContent = titleText;
+      document.getElementById('captureRaidTitle').textContent = titleText;
+      await loadRoster();
+    }
+
+    async function loadRoster() {
+      const key = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
+      const { data, error } = await db
+        .from('signups')
+        .select('*')
+        .eq('raid_date', key)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        setStatus(`讀取名單失敗：${error.message}`, true);
+        return;
+      }
+      currentRoster = data || [];
+      renderRoster();
+    }
+
+    function renderRoster() {
+      const roles = ['坦克', '治療', '近戰輸出', '遠程輸出'];
+      const groups = { '坦克': [], '治療': [], '近戰輸出': [], '遠程輸出': [] };
+
+      currentRoster.forEach(p => {
+        if (groups[p.role]) groups[p.role].push(p);
+      });
+
+      document.getElementById('totalCount').textContent = currentRoster.length;
+      roles.forEach(r => {
+        document.getElementById(`cnt-${r}`).textContent = groups[r].length;
+        const container = document.getElementById(`list-${r}`);
+        container.innerHTML = groups[r].map(p => {
+          const t = new Date(p.created_at).toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+          const proxyTag = (p.submitted_by && p.submitted_by.trim() !== '' && p.submitted_by !== p.player_name)
+            ? `<span>代: ${p.submitted_by}</span>`
+            : `<span></span>`;
+          const adminBtns = isAdmin
+            ? `<span class="no-capture">
+                 <button class="btn-xs btn-edit" onclick="openEditModal(${p.id})">修改</button>
+                 <button class="btn-xs btn-del" onclick="deleteSignup(${p.id}, '${p.player_name}')">刪除</button>
+               </span>`
+            : `<span>${t}</span>`;
+
+          return `
+            <div class="player-item">
+              <div class="player-top">
+                <span class="c-${p.wow_class}"><strong>${p.player_name}</strong> (${p.wow_class})</span>
+              </div>
+              <div class="player-meta">
+                ${proxyTag}
+                ${adminBtns}
+              </div>
+            </div>`;
+        }).join('') || '<div style="color:#6b7280;font-size:13px;">尚無人報名</div>';
+      });
+    }
+
+    // 打開報名前確認視窗
+    function openConfirmModal() {
+      if (!selectedRaid) return;
+      const player_name = document.getElementById('playerName').value.trim();
+      const submitted_by = document.getElementById('submittedBy').value.trim() || null;
+      if (!player_name) return alert('請輸入遊戲角色 ID！');
+      const wow_class = document.getElementById('wowClass').value;
+      const role = document.getElementById('role').value;
+      const raid_date = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
+
+      pendingSignup = { player_name, submitted_by, wow_class, role, raid_date };
+
+      const proxyRow = submitted_by ? `<div><span class="confirm-label">填表人</span>${submitted_by}</div>` : '';
+      document.getElementById('confirmDetails').innerHTML = `
+        <div><span class="confirm-label">出團場次</span>${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}</div>
+        <div><span class="confirm-label">角色 ID</span><strong>${player_name}</strong></div>
+        ${proxyRow}
+        <div><span class="confirm-label">職業</span><span class="c-${wow_class}"><strong>${wow_class}</strong></span></div>
+        <div><span class="confirm-label">定位</span>${role}</div>
+      `;
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+    }
+
+    async function confirmAndSubmitSignup() {
+      if (!pendingSignup) return;
+      const { error } = await db.from('signups').insert([pendingSignup]);
+      if (error) {
+        setStatus(`報名失敗：${error.message}`, true);
+        return alert(`報名失敗：${error.message}`);
+      }
+      pendingSignup = null;
+      closeConfirmModal();
+      document.getElementById('playerName').value = '';
+      document.getElementById('submittedBy').value = '';
+      setStatus('報名成功！');
+      await loadRoster();
+    }
+
+    // 一鍵截圖名單
+    async function captureRoster() {
+      if (!selectedRaid) return;
+      const area = document.getElementById('captureArea');
+      const adminEls = area.querySelectorAll('.no-capture');
+      adminEls.forEach(el => el.style.display = 'none');
+
+      setStatus('正在產生截圖...');
+      try {
+        const canvas = await html2canvas(area, {
+          backgroundColor: '#1f242e',
+          scale: 2,
+          useCORS: true
+        });
+        const link = document.createElement('a');
+        link.download = `${selectedRaid.raid_date}_${selectedRaid.raid_name}_名單.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        setStatus('截圖已產生並開始下載！');
+      } catch (err) {
+        setStatus(`截圖失敗：${err.message}`, true);
+        alert(`截圖失敗：${err.message}`);
+      } finally {
+        adminEls.forEach(el => el.style.display = '');
+      }
+    }
+
+    function openEditModal(id) {
+      const p = currentRoster.find(x => x.id === id);
+      if (!p) return;
+      editingId = id;
+      document.getElementById('editModalTitle').textContent = `修改：${p.player_name}`;
+      document.getElementById('editClass').value = p.wow_class;
+      document.getElementById('editRole').value = p.role;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      editingId = null;
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    async function saveEdit() {
+      if (!editingId) return;
+      const wow_class = document.getElementById('editClass').value;
+      const role = document.getElementById('editRole').value;
+      const { error } = await db.from('signups').update({ wow_class, role }).eq('id', editingId);
+      if (error) {
+        setStatus(`修改失敗：${error.message}`, true);
+        return alert(`修改失敗：${error.message}`);
+      }
+      closeEditModal();
+      setStatus('已更新成員資料！');
+      await loadRoster();
+    }
+
+    async function deleteSignup(id, name) {
+      if (!confirm(`確定要刪除「${name}」的報名嗎？`)) return;
+      const { error } = await db.from('signups').delete().eq('id', id);
+      if (error) {
+        setStatus(`刪除失敗：${error.message}`, true);
+        return alert(`刪除失敗：${error.message}`);
+      }
+      setStatus(`已刪除「${name}」的報名`);
+      await loadRoster();
+    }
+
+    async function addRaid() {
+      const raid_date = document.getElementById('newRaidDate').value;
+      const raid_time = document.getElementById('newRaidTime').value;
+      const raid_name = document.getElementById('newRaidName').value.trim();
+      if (!raid_date || !raid_name) return alert('請填寫日期與副本名稱！');
+
+      const { error } = await db.from('raids').insert([{ raid_date, raid_time, raid_name }]);
+      if (error) {
+        setStatus(`新增失敗：${error.message}`, true);
+        return alert(`新增失敗：${error.message}`);
+      }
+
+      document.getElementById('newRaidName').value = '';
+      const [y, m] = raid_date.split('-').map(Number);
+      currentYear = y;
+      currentMonth = m - 1;
+      setStatus(`已新增 ${raid_date} ${raid_time} ${raid_name}`);
+      await init();
+    }
+
+    init();
+  </script>
+</body>
+</html>
