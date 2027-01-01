@@ -612,9 +612,7 @@
     <div class="calendar" id="calendarGrid"></div>
   </div>
 
-  <div class="card" id="raidPanel" style="display:none;">
-    <div class="roster-header">
-      <h2 id="selectedRaidTitle">出團資訊</h2>
+<div class="roster-header" style="justify-content: flex-end;">
       <div class="header-actions">
         <button class="btn-shot" onclick="captureRoster()">📸 一鍵複製截圖</button>
         <button class="btn-danger-sm" id="deleteRaidBtn" style="display:none;" onclick="deleteCurrentRaid()">🗑️ 刪除此出團</button>
@@ -882,7 +880,6 @@
       renderCalendar();
       document.getElementById('raidPanel').style.display = 'block';
       const titleText = `📅 ${selectedRaid.raid_date} ${selectedRaid.raid_time} — ${selectedRaid.raid_name}`;
-      document.getElementById('selectedRaidTitle').textContent = titleText;
       document.getElementById('captureRaidTitle').textContent = titleText;
       updateAdminUI();
       await loadRoster();
