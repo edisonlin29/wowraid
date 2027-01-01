@@ -485,6 +485,38 @@
       .cal-cell { min-height: 64px; padding: 5px; }
       .raid-badge { font-size: 10px; padding: 3px 4px; }
     }
+
+    /* 分裝需/貪紀錄標籤 */
+    .loot-logs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .loot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .loot-chip.need {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+    }
+    .loot-chip.greed {
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+    }
+    .loot-chip-del { opacity: 0.7; font-size: 9px; margin-left: 2px; }
+    .btn-need { background: rgba(185, 28, 28, 0.85); color: #fff; }
+    .btn-greed { background: rgba(161, 98, 7, 0.9); color: #fef08a; }
+    
   </style>
 </head>
 <body>
@@ -874,7 +906,7 @@
       renderRoster();
     }
 
-    function renderRoster() {
+function renderRoster() {
       const roles = ['坦克', '治療', '近戰輸出', '遠程輸出'];
       const groups = { '坦克': [], '治療': [], '近戰輸出': [], '遠程輸出': [] };
       const classCounts = {};
@@ -907,8 +939,23 @@
             ? `<span class="proxy-badge">代: ${p.submitted_by}</span>`
             : '';
           const benchTag = p.isBench ? `<span class="bench-badge">候補</span>` : '';
+
+          // 計算並產生 需/貪 標籤（例如：需1 3王、貪1 4王）
+          const logs = Array.isArray(p.loot_logs) ? p.loot_logs : [];
+          let needCnt = 0, greedCnt = 0;
+          const lootHtml = logs.map((item, idx) => {
+            const isNeed = item.type === 'need';
+            const seq = isNeed ? ++needCnt : ++greedCnt;
+            const label = `${isNeed ? '需' : '貪'}${seq}${item.boss ? ' ' + item.boss : ''}`;
+            const delAttr = isAdmin ? `onclick="removeLootLog(${p.id}, ${idx})" title="點擊刪除此紀錄"` : '';
+            const delX = isAdmin ? `<span class="loot-chip-del no-capture">✕</span>` : '';
+            return `<span class="loot-chip ${item.type}" ${delAttr}>${label}${delX}</span>`;
+          }).join('');
+
           const adminBtns = isAdmin
             ? `<span class="no-capture">
+                 <button class="btn-xs btn-need" onclick="addLootLog(${p.id}, 'need')">+需</button>
+                 <button class="btn-xs btn-greed" onclick="addLootLog(${p.id}, 'greed')">+貪</button>
                  <button class="btn-xs btn-edit" onclick="openEditModal(${p.id})">修改</button>
                  <button class="btn-xs btn-del" onclick="deleteSignup(${p.id}, '${p.player_name}')">刪除</button>
                </span>`
@@ -919,6 +966,7 @@
               <div class="player-top">
                 <span class="c-${p.wow_class}"><strong>${p.player_name}</strong> <span style="opacity:0.75; font-size:12px;">(${p.wow_class})</span></span>
               </div>
+              ${lootHtml ? `<div class="loot-logs">${lootHtml}</div>` : ''}
               <div class="player-meta">
                 <span class="tag-group">${benchTag}${proxyTag}</span>
                 ${adminBtns}
@@ -1091,6 +1139,45 @@
       await init();
     }
 
+    // 團長新增 需/貪 紀錄（可填入第幾王）
+    async function addLootLog(id, type) {
+      const p = currentRoster.find(x => x.id === id);
+      if (!p) return;
+      const typeLabel = type === 'need' ? '需求' : '貪婪';
+      const boss = prompt(`記錄「${p.player_name}」獲得【${typeLabel}】\n請輸入王數或備註（例如：3王、尾王，可留空）：`);
+      if (boss === null) return; // 按取消
+
+      const logs = Array.isArray(p.loot_logs) ? [...p.loot_logs] : [];
+      logs.push({ type, boss: boss.trim() });
+
+      const { error } = await db.from('signups').update({ loot_logs: logs }).eq('id', id);
+      if (error) {
+        setStatus(`記錄失敗：${error.message}`, true);
+        return alert(`記錄失敗：${error.message}`);
+      }
+      setStatus(`已記錄 ${p.player_name}：${typeLabel} ${boss.trim()}`);
+      await loadRoster();
+    }
+
+    // 團長刪除單筆 需/貪 紀錄（點標籤即可移除）
+    async function removeLootLog(id, idx) {
+      const p = currentRoster.find(x => x.id === id);
+      if (!p) return;
+      const logs = Array.isArray(p.loot_logs) ? [...p.loot_logs] : [];
+      const target = logs[idx];
+      if (!target) return;
+      if (!confirm(`確定要刪除「${p.player_name}」的這筆 ${target.type === 'need' ? '需求' : '貪婪'} ${target.boss || ''} 紀錄嗎？`)) return;
+
+      logs.splice(idx, 1);
+      const { error } = await db.from('signups').update({ loot_logs: logs }).eq('id', id);
+      if (error) {
+        setStatus(`刪除紀錄失敗：${error.message}`, true);
+        return alert(`刪除紀錄失敗：${error.message}`);
+      }
+      setStatus(`已移除 ${p.player_name} 的分裝紀錄`);
+      await loadRoster();
+    }
+    
     loadSavedProfile();
     init();
   </script>
