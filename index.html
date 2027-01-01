@@ -13,12 +13,10 @@
     :root {
       --bg-base: #090b10;
       --bg-surface: rgba(18, 22, 31, 0.78);
-      --bg-elevated: rgba(12, 15, 22, 0.9);
       --border-subtle: rgba(212, 175, 55, 0.16);
       --border-strong: rgba(245, 196, 81, 0.45);
       --gold-1: #fbe39d;
       --gold-2: #d4a02c;
-      --gold-3: #8c6213;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
       --radius-lg: 16px;
@@ -44,12 +42,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 頁首標題區 */
-    .hero-header {
-      text-align: center;
-      margin-bottom: 24px;
-      padding: 12px 0 8px;
-    }
+    .hero-header { text-align: center; margin-bottom: 24px; padding: 12px 0 8px; }
     .guild-eyebrow {
       font-family: 'Cinzel', serif;
       font-size: 12px;
@@ -71,12 +64,7 @@
     }
     h2, h3 { margin-top: 0; font-weight: 700; }
 
-    /* 狀態列膠囊 */
-    .status-wrap {
-      display: flex;
-      justify-content: center;
-      margin-top: 12px;
-    }
+    .status-wrap { display: flex; justify-content: center; margin-top: 12px; }
     .status-bar {
       display: inline-flex;
       align-items: center;
@@ -93,7 +81,6 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
-    /* 毛玻璃主卡片 */
     .card {
       background: var(--bg-surface);
       backdrop-filter: blur(14px);
@@ -105,14 +92,11 @@
       box-shadow: var(--shadow-card);
       transition: border-color 0.25s ease;
     }
-    .card:hover {
-      border-color: rgba(212, 175, 55, 0.26);
-    }
+    .card:hover { border-color: rgba(212, 175, 55, 0.26); }
 
     .row { display: flex; gap: 20px; flex-wrap: wrap; }
     .col { flex: 1; min-width: 280px; }
 
-    /* 表單元素 */
     .field-label {
       display: block;
       font-size: 12px;
@@ -140,7 +124,6 @@
       box-shadow: 0 0 0 3px rgba(212, 160, 44, 0.16);
     }
 
-    /* 按鈕系統 */
     button {
       width: 100%;
       padding: 12px 16px;
@@ -181,6 +164,18 @@
       color: #fff;
       box-shadow: none;
     }
+    .btn-danger-sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(185, 28, 28, 0.85);
+      color: #fff;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      box-shadow: none;
+      margin: 0;
+    }
+    .btn-danger-sm:hover { background: rgba(220, 38, 38, 0.95); }
 
     .btn-shot {
       width: auto;
@@ -209,32 +204,10 @@
     .btn-del { background: rgba(220, 38, 38, 0.9); color: #fff; }
 
     /* 行事曆 */
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-    #calTitle {
-      margin: 0;
-      font-size: 20px;
-      letter-spacing: 0.05em;
-      color: var(--gold-1);
-    }
-    .calendar {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-    }
-    .cal-day-name {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding-bottom: 6px;
-      letter-spacing: 0.08em;
-    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    #calTitle { margin: 0; font-size: 20px; letter-spacing: 0.05em; color: var(--gold-1); }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding-bottom: 6px; letter-spacing: 0.08em; }
     .cal-cell {
       background: rgba(11, 14, 21, 0.72);
       min-height: 82px;
@@ -244,34 +217,12 @@
       font-size: 13px;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .cal-cell:hover {
-      border-color: rgba(212, 175, 55, 0.28);
-      background: rgba(18, 23, 34, 0.85);
-    }
-    .cal-cell.empty {
-      background: transparent;
-      border: none;
-      pointer-events: none;
-    }
-    .cal-cell.today {
-      border-color: rgba(245, 196, 81, 0.5);
-      box-shadow: inset 0 0 18px rgba(245, 196, 81, 0.08);
-    }
-    .cal-date-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #d1d5db;
-      margin-bottom: 4px;
-    }
-    .cal-cell.today .cal-date-num {
-      color: #1a1204;
-      background: var(--gold-1);
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
+    .cal-cell:hover { border-color: rgba(212, 175, 55, 0.28); background: rgba(18, 23, 34, 0.85); }
+    .cal-cell.empty { background: transparent; border: none; pointer-events: none; }
+    .cal-cell.today { border-color: rgba(245, 196, 81, 0.5); box-shadow: inset 0 0 18px rgba(245, 196, 81, 0.08); }
+    .cal-date-num { display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #d1d5db; margin-bottom: 4px; }
+    .cal-cell.today .cal-date-num { color: #1a1204; background: var(--gold-1); padding: 1px 6px; border-radius: 999px; }
+
     .raid-badge {
       background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(146, 64, 14, 0.95));
       border: 1px solid rgba(251, 191, 36, 0.32);
@@ -287,21 +238,23 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
     }
-    .raid-badge:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-    }
+    .raid-badge:hover { filter: brightness(1.12); transform: translateY(-1px); }
     .raid-badge.active {
       background: linear-gradient(135deg, #f59e0b, #b45309);
       border-color: #fde68a;
       box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 4px 14px rgba(245, 158, 11, 0.35);
     }
-    .cal-hint {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
+    .badge-cnt {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.32);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 700;
     }
+    .cal-hint { margin-top: 14px; font-size: 12px; color: var(--text-muted); text-align: center; }
 
     /* 出團名單 & 截圖區 */
     .roster-header {
@@ -314,11 +267,9 @@
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
-    #selectedRaidTitle {
-      margin: 0;
-      font-size: 19px;
-      color: #fff;
-    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #selectedRaidTitle { margin: 0; font-size: 19px; color: #fff; }
+
     .roster-capture-area {
       background: linear-gradient(160deg, #161b26 0%, #0f131c 100%);
       padding: 18px;
@@ -326,12 +277,26 @@
       border: 1px solid rgba(212, 175, 55, 0.22);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .roster-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+
+    /* 職業人數小統計列 */
+    .class-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
+    .class-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(9, 12, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-top: 12px; }
     .role-box {
       background: rgba(9, 12, 18, 0.78);
       padding: 12px;
@@ -354,29 +319,14 @@
       justify-content: space-between;
       align-items: center;
     }
-    .role-count {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: var(--gold-1);
-    }
-    .player-item {
-      font-size: 13.5px;
-      padding: 7px 6px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
-      border-radius: 6px;
-    }
+    .role-count { background: rgba(255, 255, 255, 0.08); padding: 1px 8px; border-radius: 999px; font-size: 11px; color: var(--gold-1); }
+
+    .player-item { font-size: 13.5px; padding: 7px 6px; border-bottom: 1px dashed rgba(255, 255, 255, 0.07); border-radius: 6px; }
     .player-item:last-child { border-bottom: none; }
+    .player-item.is-bench { background: rgba(148, 163, 184, 0.06); opacity: 0.88; }
     .player-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .player-meta {
-      font-size: 11px;
-      color: #9ca3af;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 3px;
-    }
+    .player-meta { font-size: 11px; color: #9ca3af; display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+    .tag-group { display: inline-flex; gap: 4px; align-items: center; }
     .proxy-badge {
       background: rgba(245, 158, 11, 0.14);
       color: var(--gold-1);
@@ -385,8 +335,16 @@
       border-radius: 4px;
       font-size: 10px;
     }
+    .bench-badge {
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
 
-    /* 報名表單獨立容器 */
     .signup-panel {
       background: rgba(9, 12, 18, 0.55);
       padding: 18px;
@@ -394,15 +352,8 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       height: fit-content;
     }
-    .signup-panel h3 {
-      color: var(--gold-1);
-      font-size: 16px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
+    .signup-panel h3 { color: var(--gold-1); font-size: 16px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 
-    /* 團長專區 */
     .admin-tag {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -413,7 +364,6 @@
       margin-left: 8px;
     }
 
-    /* 經典魔獸職業色 */
     .c-戰士 { color: #C79C6E; }
     .c-聖騎士 { color: #F58CBA; }
     .c-獵人 { color: #ABD473; }
@@ -424,7 +374,6 @@
     .c-術士 { color: #9482C9; }
     .c-德魯伊 { color: #FF7D0A; }
 
-    /* 彈出視窗 */
     .modal-bg {
       display: none;
       position: fixed;
@@ -455,12 +404,7 @@
       font-size: 14px;
       line-height: 2;
     }
-    .confirm-label {
-      color: var(--text-muted);
-      display: inline-block;
-      width: 72px;
-      font-size: 13px;
-    }
+    .confirm-label { color: var(--text-muted); display: inline-block; width: 72px; font-size: 13px; }
 
     @media (max-width: 640px) {
       body { padding: 18px 10px 44px; }
@@ -493,17 +437,26 @@
   <div class="card" id="raidPanel" style="display:none;">
     <div class="roster-header">
       <h2 id="selectedRaidTitle">出團資訊</h2>
-      <button class="btn-shot" onclick="captureRoster()">📸 一鍵截圖名單</button>
+      <div class="header-actions">
+        <button class="btn-shot" onclick="captureRoster()">📸 一鍵複製截圖</button>
+        <button class="btn-danger-sm" id="deleteRaidBtn" style="display:none;" onclick="deleteCurrentRaid()">🗑️ 刪除此出團</button>
+      </div>
     </div>
 
     <div class="row">
-      <!-- 1. 左邊/上方：目前團隊名單 -->
+      <!-- 左邊/上方：目前團隊名單 -->
       <div class="col" style="flex: 2;">
         <div id="captureArea" class="roster-capture-area">
-          <div style="margin-bottom:10px;">
+          <div style="margin-bottom:6px;">
             <div id="captureRaidTitle" style="font-size:18px; font-weight:700; color:var(--gold-1); margin-bottom:3px; letter-spacing:0.02em;"></div>
-            <div style="font-size:13px; color:#9ca3af;">Shudder Abyss · 目前團隊名單（共 <span id="totalCount" style="color:#fff; font-weight:700;">0</span> 人）</div>
+            <div style="font-size:13px; color:#9ca3af;">
+              Shudder Abyss · 目前名單（<span id="totalCount" style="color:#fff; font-weight:700;">0</span> / <span id="maxCount">40</span> 人
+              <span id="benchSummary" style="color:#cbd5e1;"></span>）
+            </div>
           </div>
+          <!-- 職業人數小統計列 -->
+          <div id="classStatsBar" class="class-stats"></div>
+
           <div class="roster-grid">
             <div class="role-box tank"><h4><span>🛡️ 坦克</span><span class="role-count" id="cnt-坦克">0</span></h4><div id="list-坦克"></div></div>
             <div class="role-box heal"><h4><span>💚 治療</span><span class="role-count" id="cnt-治療">0</span></h4><div id="list-治療"></div></div>
@@ -513,7 +466,7 @@
         </div>
       </div>
 
-      <!-- 2. 右邊/下方：我要報名這場 -->
+      <!-- 右邊/下方：我要報名這場 -->
       <div class="col">
         <div class="signup-panel">
           <h3>📝 我要報名這場</h3>
@@ -553,11 +506,12 @@
       <button class="btn-sm" id="adminToggleBtn" onclick="toggleAdmin()">輸入密碼解鎖</button>
     </div>
     <div id="adminControls" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.07);">
-      <div style="font-size:12px; color:#9ca3af; margin-bottom:10px;">✅ 已進入團長模式：可在上方名單直接點選「修改」或「刪除」報名成員。</div>
+      <div style="font-size:12px; color:#9ca3af; margin-bottom:10px;">✅ 已進入團長模式：可刪除出團場次，或在名單上直接「修改／刪除」報名成員。</div>
       <div class="row" style="gap:10px;">
         <input id="newRaidDate" type="date" style="flex:1; min-width:140px;">
-        <input id="newRaidTime" type="time" value="21:00" style="flex:1; min-width:120px;">
-        <input id="newRaidName" placeholder="副本名稱（例如：MC 熔火之心）" style="flex:2; min-width:180px;">
+        <input id="newRaidTime" type="time" value="21:00" style="flex:1; min-width:110px;">
+        <input id="newRaidName" placeholder="副本名稱（例如：MC 熔火之心）" style="flex:2; min-width:170px;">
+        <input id="newRaidMax" type="number" min="1" max="100" value="40" placeholder="人數上限" style="flex:0.7; min-width:90px;">
       </div>
       <button onclick="addRaid()" style="margin-top:8px;">新增出團日期到行事曆</button>
     </div>
@@ -610,6 +564,7 @@
     const SUPABASE_URL = 'https://xwudkqszynmvvesqwafj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_km6V-35fKvNKJQ6WreOhUA_7X1Zjf64';
     const ADMIN_PASSWORD = '78416';
+    const STORAGE_KEY = 'shudder_abyss_profile_v1';
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -618,25 +573,57 @@
     let currentMonth = now.getMonth();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     let allRaids = [];
+    let signupCountsMap = {}; // 存放每個出團 key 的目前報名人數
     let currentRoster = [];
     let selectedRaid = null;
     let isAdmin = false;
     let editingId = null;
     let pendingSignup = null;
 
+    function getRaidKey(raid) {
+      return `${raid.raid_date} ${raid.raid_time} ${raid.raid_name}`;
+    }
+
     function setStatus(msg, isError = false) {
       const el = document.getElementById('statusBar');
       el.style.color = isError ? '#fca5a5' : '#6ee7b7';
       el.style.borderColor = isError ? 'rgba(248, 113, 113, 0.35)' : 'rgba(52, 211, 153, 0.3)';
-      el.textContent = (isError ? '● ' : '● ') + msg;
+      el.textContent = '● ' + msg;
+    }
+
+    // 載入 LocalStorage 記住的常用角色 / 填表人
+    function loadSavedProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.player_name) document.getElementById('playerName').value = saved.player_name;
+        if (saved.submitted_by) document.getElementById('submittedBy').value = saved.submitted_by;
+        if (saved.wow_class) document.getElementById('wowClass').value = saved.wow_class;
+        if (saved.role) document.getElementById('role').value = saved.role;
+      } catch (e) {}
+    }
+
+    function saveProfile(p) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          player_name: p.player_name,
+          submitted_by: p.submitted_by || '',
+          wow_class: p.wow_class,
+          role: p.role
+        }));
+      } catch (e) {}
+    }
+
+    function updateAdminUI() {
+      document.getElementById('adminControls').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('adminBadge').style.display = isAdmin ? 'inline' : 'none';
+      document.getElementById('adminToggleBtn').textContent = isAdmin ? '鎖定團長模式' : '輸入密碼解鎖';
+      document.getElementById('deleteRaidBtn').style.display = (isAdmin && selectedRaid) ? 'inline-block' : 'none';
     }
 
     function toggleAdmin() {
       if (isAdmin) {
         isAdmin = false;
-        document.getElementById('adminControls').style.display = 'none';
-        document.getElementById('adminBadge').style.display = 'none';
-        document.getElementById('adminToggleBtn').textContent = '輸入密碼解鎖';
+        updateAdminUI();
         renderRoster();
         return;
       }
@@ -644,12 +631,20 @@
       if (pwd === null) return;
       if (pwd === ADMIN_PASSWORD) {
         isAdmin = true;
-        document.getElementById('adminControls').style.display = 'block';
-        document.getElementById('adminBadge').style.display = 'inline';
-        document.getElementById('adminToggleBtn').textContent = '鎖定團長模式';
+        updateAdminUI();
         renderRoster();
       } else {
         alert('密碼錯誤！');
+      }
+    }
+
+    async function fetchAllSignupCounts() {
+      const { data, error } = await db.from('signups').select('raid_date');
+      signupCountsMap = {};
+      if (!error && data) {
+        data.forEach(row => {
+          signupCountsMap[row.raid_date] = (signupCountsMap[row.raid_date] || 0) + 1;
+        });
       }
     }
 
@@ -664,6 +659,7 @@
         allRaids = [];
       } else {
         allRaids = data || [];
+        await fetchAllSignupCounts();
         setStatus(`已連線 Supabase（共 ${allRaids.length} 場出團）`);
       }
       renderCalendar();
@@ -695,7 +691,9 @@
         let badges = '';
         dayRaids.forEach(r => {
           const activeClass = (selectedRaid && selectedRaid.id === r.id) ? 'active' : '';
-          badges += `<div class="raid-badge ${activeClass}" onclick="selectRaid(${r.id})">${r.raid_time} ${r.raid_name}</div>`;
+          const cnt = signupCountsMap[getRaidKey(r)] || 0;
+          const maxP = r.max_players || 40;
+          badges += `<div class="raid-badge ${activeClass}" onclick="selectRaid(${r.id})">${r.raid_time} ${r.raid_name}<span class="badge-cnt">${cnt}/${maxP}</span></div>`;
         });
         grid.innerHTML += `<div class="cal-cell ${isToday}"><div class="cal-date-num">${day}</div>${badges}</div>`;
       }
@@ -709,12 +707,13 @@
       const titleText = `📅 ${selectedRaid.raid_date} ${selectedRaid.raid_time} — ${selectedRaid.raid_name}`;
       document.getElementById('selectedRaidTitle').textContent = titleText;
       document.getElementById('captureRaidTitle').textContent = titleText;
+      updateAdminUI();
       await loadRoster();
       document.getElementById('raidPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     async function loadRoster() {
-      const key = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
+      const key = getRaidKey(selectedRaid);
       const { data, error } = await db
         .from('signups')
         .select('*')
@@ -726,18 +725,37 @@
         return;
       }
       currentRoster = data || [];
+      signupCountsMap[key] = currentRoster.length;
+      renderCalendar();
       renderRoster();
     }
 
     function renderRoster() {
       const roles = ['坦克', '治療', '近戰輸出', '遠程輸出'];
       const groups = { '坦克': [], '治療': [], '近戰輸出': [], '遠程輸出': [] };
+      const classCounts = {};
+      const maxP = selectedRaid?.max_players || 40;
 
-      currentRoster.forEach(p => {
-        if (groups[p.role]) groups[p.role].push(p);
+      // 依報名順序標記是否為候補 (index >= maxP)
+      currentRoster.forEach((p, idx) => {
+        const enriched = { ...p, isBench: idx >= maxP };
+        if (groups[p.role]) groups[p.role].push(enriched);
+        classCounts[p.wow_class] = (classCounts[p.wow_class] || 0) + 1;
       });
 
+      const benchTotal = Math.max(0, currentRoster.length - maxP);
       document.getElementById('totalCount').textContent = currentRoster.length;
+      document.getElementById('maxCount').textContent = maxP;
+      document.getElementById('benchSummary').textContent = benchTotal > 0 ? `（含候補 ${benchTotal} 人）` : '';
+
+      // 渲染職業人數小統計列
+      const statsOrder = ['戰士','聖騎士','獵人','盜賊','牧師','薩滿','法師','術士','德魯伊'];
+      const statsHtml = statsOrder
+        .filter(c => classCounts[c])
+        .map(c => `<span class="class-pill c-${c}">${c} ${classCounts[c]}</span>`)
+        .join('');
+      document.getElementById('classStatsBar').innerHTML = statsHtml || '<span style="font-size:11px; color:#6b7280;">尚無職業統計</span>';
+
       roles.forEach(r => {
         document.getElementById(`cnt-${r}`).textContent = groups[r].length;
         const container = document.getElementById(`list-${r}`);
@@ -745,7 +763,8 @@
           const t = new Date(p.created_at).toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
           const proxyTag = (p.submitted_by && p.submitted_by.trim() !== '' && p.submitted_by !== p.player_name)
             ? `<span class="proxy-badge">代: ${p.submitted_by}</span>`
-            : `<span></span>`;
+            : '';
+          const benchTag = p.isBench ? `<span class="bench-badge">候補</span>` : '';
           const adminBtns = isAdmin
             ? `<span class="no-capture">
                  <button class="btn-xs btn-edit" onclick="openEditModal(${p.id})">修改</button>
@@ -754,12 +773,12 @@
             : `<span>${t}</span>`;
 
           return `
-            <div class="player-item">
+            <div class="player-item ${p.isBench ? 'is-bench' : ''}">
               <div class="player-top">
                 <span class="c-${p.wow_class}"><strong>${p.player_name}</strong> <span style="opacity:0.75; font-size:12px;">(${p.wow_class})</span></span>
               </div>
               <div class="player-meta">
-                ${proxyTag}
+                <span class="tag-group">${benchTag}${proxyTag}</span>
                 ${adminBtns}
               </div>
             </div>`;
@@ -767,25 +786,37 @@
       });
     }
 
-    // 打開報名前確認視窗
+    // 打開報名前確認視窗（含防止重複報名檢查）
     function openConfirmModal() {
       if (!selectedRaid) return;
       const player_name = document.getElementById('playerName').value.trim();
       const submitted_by = document.getElementById('submittedBy').value.trim() || null;
       if (!player_name) return alert('請輸入遊戲角色 ID！');
+
+      // 防止重複報名檢查（不分大小寫）
+      const isDuplicate = currentRoster.some(p => p.player_name.toLowerCase() === player_name.toLowerCase());
+      if (isDuplicate) {
+        const proceed = confirm(`⚠️ 角色「${player_name}」已經在目前名單中了！\n確定還是要重複送出報名嗎？`);
+        if (!proceed) return;
+      }
+
       const wow_class = document.getElementById('wowClass').value;
       const role = document.getElementById('role').value;
-      const raid_date = `${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}`;
+      const raid_date = getRaidKey(selectedRaid);
+      const maxP = selectedRaid.max_players || 40;
+      const willBeBench = currentRoster.length >= maxP;
 
       pendingSignup = { player_name, submitted_by, wow_class, role, raid_date };
 
       const proxyRow = submitted_by ? `<div><span class="confirm-label">填表人</span>${submitted_by}</div>` : '';
+      const benchRow = willBeBench ? `<div style="color:#fbbf24; font-size:12px; margin-top:4px;">※ 目前正選已滿，送出後將列為 <strong>候補</strong>。</div>` : '';
       document.getElementById('confirmDetails').innerHTML = `
         <div><span class="confirm-label">出團場次</span>${selectedRaid.raid_date} ${selectedRaid.raid_time} ${selectedRaid.raid_name}</div>
         <div><span class="confirm-label">角色 ID</span><strong>${player_name}</strong></div>
         ${proxyRow}
         <div><span class="confirm-label">職業</span><span class="c-${wow_class}"><strong>${wow_class}</strong></span></div>
         <div><span class="confirm-label">定位</span>${role}</div>
+        ${benchRow}
       `;
       document.getElementById('confirmModal').style.display = 'flex';
     }
@@ -801,15 +832,14 @@
         setStatus(`報名失敗：${error.message}`, true);
         return alert(`報名失敗：${error.message}`);
       }
+      saveProfile(pendingSignup);
       pendingSignup = null;
       closeConfirmModal();
-      document.getElementById('playerName').value = '';
-      document.getElementById('submittedBy').value = '';
-      setStatus('報名成功！');
+      setStatus('報名成功！（已記住常用角色資訊）');
       await loadRoster();
     }
 
-// 一鍵複製名單截圖到剪貼簿（直接到 LINE / DC 貼上）
+    // 一鍵複製名單截圖到剪貼簿
     async function captureRoster() {
       if (!selectedRaid) return;
       const area = document.getElementById('captureArea');
@@ -823,18 +853,15 @@
           scale: 2,
           useCORS: true
         });
-
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if (!blob) throw new Error('無法產生圖片');
 
         if (navigator.clipboard && window.ClipboardItem) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob })
-          ]);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           setStatus('截圖已複製！可直接到 LINE / Discord 貼上');
           alert('截圖已複製到剪貼簿！直接去 LINE 或 Discord 貼上即可。');
         } else {
-          throw new Error('此瀏覽器不支援直接複製圖片');
+          throw new Error('此瀏覽器不支援直接複製圖片，請改用 Chrome 或 Safari 開啟');
         }
       } catch (err) {
         setStatus(`複製截圖失敗：${err.message}`, true);
@@ -884,13 +911,35 @@
       await loadRoster();
     }
 
+    // 團長刪除整場出團（連帶清空該場報名名單）
+    async function deleteCurrentRaid() {
+      if (!selectedRaid || !isAdmin) return;
+      const key = getRaidKey(selectedRaid);
+      const ok = confirm(`⚠️ 確定要刪除出團「${key}」以及該場次的所有報名名單（共 ${currentRoster.length} 人）嗎？\n此動作無法復原。`);
+      if (!ok) return;
+
+      await db.from('signups').delete().eq('raid_date', key);
+      const { error } = await db.from('raids').delete().eq('id', selectedRaid.id);
+      if (error) {
+        setStatus(`刪除出團失敗：${error.message}`, true);
+        return alert(`刪除出團失敗：${error.message}`);
+      }
+
+      selectedRaid = null;
+      document.getElementById('raidPanel').style.display = 'none';
+      updateAdminUI();
+      setStatus(`已刪除出團：${key}`);
+      await init();
+    }
+
     async function addRaid() {
       const raid_date = document.getElementById('newRaidDate').value;
       const raid_time = document.getElementById('newRaidTime').value;
       const raid_name = document.getElementById('newRaidName').value.trim();
+      const max_players = parseInt(document.getElementById('newRaidMax').value, 10) || 40;
       if (!raid_date || !raid_name) return alert('請填寫日期與副本名稱！');
 
-      const { error } = await db.from('raids').insert([{ raid_date, raid_time, raid_name }]);
+      const { error } = await db.from('raids').insert([{ raid_date, raid_time, raid_name, max_players }]);
       if (error) {
         setStatus(`新增失敗：${error.message}`, true);
         return alert(`新增失敗：${error.message}`);
@@ -900,10 +949,11 @@
       const [y, m] = raid_date.split('-').map(Number);
       currentYear = y;
       currentMonth = m - 1;
-      setStatus(`已新增 ${raid_date} ${raid_time} ${raid_name}`);
+      setStatus(`已新增 ${raid_date} ${raid_time} ${raid_name}（上限 ${max_players} 人）`);
       await init();
     }
 
+    loadSavedProfile();
     init();
   </script>
 </body>
