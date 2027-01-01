@@ -612,7 +612,8 @@
     <div class="calendar" id="calendarGrid"></div>
   </div>
 
-<div class="roster-header" style="justify-content: flex-end;">
+<div class="card" id="raidPanel" style="display:none;">
+  <div class="roster-header" style="justify-content: flex-end;">
       <div class="header-actions">
         <button class="btn-shot" onclick="captureRoster()">📸 一鍵複製截圖</button>
         <button class="btn-danger-sm" id="deleteRaidBtn" style="display:none;" onclick="deleteCurrentRaid()">🗑️ 刪除此出團</button>
@@ -767,6 +768,14 @@
       el.textContent = '● ' + msg;
     }
 
+    function parseLootLogs(raw) {
+      if (Array.isArray(raw)) return [...raw];
+      if (typeof raw === 'string' && raw.trim()) {
+        try { return JSON.parse(raw) || []; } catch (e) { return []; }
+      }
+      return [];
+    }
+    
     function loadSavedProfile() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -942,7 +951,7 @@ function renderRoster() {
           const benchTag = p.isBench ? `<span class="bench-badge">候補</span>` : '';
 
           // 計算並產生 需/貪 標籤（例如：需1 3王、貪1 4王）
-          const logs = Array.isArray(p.loot_logs) ? p.loot_logs : [];
+          const logs = parseLootLogs(p.loot_logs);
           let needCnt = 0, greedCnt = 0;
           const lootHtml = logs.map((item, idx) => {
             const isNeed = item.type === 'need';
@@ -1141,14 +1150,14 @@ function renderRoster() {
     }
 
     // 團長新增 需/貪 紀錄（可填入第幾王）
-    async function addLootLog(id, type) {
+   async function addLootLog(id, type) {
       const p = currentRoster.find(x => x.id === id);
       if (!p) return;
       const typeLabel = type === 'need' ? '需求' : '貪婪';
       const boss = prompt(`記錄「${p.player_name}」獲得【${typeLabel}】\n請輸入王數或備註（例如：3王、尾王，可留空）：`);
-      if (boss === null) return; // 按取消
+      if (boss === null) return;
 
-      const logs = Array.isArray(p.loot_logs) ? [...p.loot_logs] : [];
+      const logs = parseLootLogs(p.loot_logs);
       logs.push({ type, boss: boss.trim() });
 
       const { error } = await db.from('signups').update({ loot_logs: logs }).eq('id', id);
@@ -1164,7 +1173,7 @@ function renderRoster() {
     async function removeLootLog(id, idx) {
       const p = currentRoster.find(x => x.id === id);
       if (!p) return;
-      const logs = Array.isArray(p.loot_logs) ? [...p.loot_logs] : [];
+      const logs = parseLootLogs(p.loot_logs);
       const target = logs[idx];
       if (!target) return;
       if (!confirm(`確定要刪除「${p.player_name}」的這筆 ${target.type === 'need' ? '需求' : '貪婪'} ${target.boss || ''} 紀錄嗎？`)) return;
