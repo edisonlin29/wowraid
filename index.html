@@ -874,13 +874,16 @@
       }
     }
 
-    async function selectRaid(id) {
+      async function selectRaid(id) {
       selectedRaid = allRaids.find(r => r.id === id);
       if (!selectedRaid) return;
       renderCalendar();
       document.getElementById('raidPanel').style.display = 'block';
       const titleText = `📅 ${selectedRaid.raid_date} ${selectedRaid.raid_time} — ${selectedRaid.raid_name}`;
-      document.getElementById('captureRaidTitle').textContent = titleText;
+      const selectedEl = document.getElementById('selectedRaidTitle');
+      if (selectedEl) selectedEl.textContent = titleText;
+      const captureEl = document.getElementById('captureRaidTitle');
+      if (captureEl) captureEl.textContent = titleText;
       updateAdminUI();
       await loadRoster();
       document.getElementById('raidPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
